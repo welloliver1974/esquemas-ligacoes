@@ -709,3 +709,44 @@
 
 </body>
 </html>
+
+/* ============ NAVEGAÇÃO POR TECLADO ============ */
+document.addEventListener('keydown', (e) => {
+  // Escape → limpar busca e remover foco de linha
+  if (e.key === 'Escape') {
+    const busca = document.getElementById('busca');
+    if (busca.value.trim()) {
+      e.preventDefault();
+      busca.value = '';
+      filtrar();
+      busca.focus();
+    } else {
+      document.querySelectorAll('.row.focused').forEach(r => r.classList.remove('focused'));
+    }
+  }
+  // Enter → abrir link da linha focada
+  if (e.key === 'Enter') {
+    const row = document.querySelector('.row.focused');
+    if (row && row.tagName === 'A') {
+      e.preventDefault();
+      window.open(row.getAttribute('href'), '_blank');
+    }
+  }
+  // Setas navegam entre linhas visíveis da mesma categoria
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const filtro = document.querySelector('.chip.active').dataset.filter;
+    const todasLinhas = Array.from(document.querySelectorAll(`section[data-cat="${filtro}"] .row:not([style*="display: none"])`));
+    if (todasLinhas.length === 0) return;
+    const idx = todasLinhas.indexOf(document.querySelector('.row.focused'));
+    let next;
+    if (e.key === 'ArrowDown') {
+      next = todasLinhas[idx + 1] || todasLinhas[0];
+    } else {
+      next = idx > 0 ? todasLinhas[idx - 1] : todasLinhas[todasLinhas.length - 1];
+    }
+    document.querySelectorAll('.row.focused').forEach(r => r.classList.remove('focused'));
+    next.classList.add('focused');
+    next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+});
